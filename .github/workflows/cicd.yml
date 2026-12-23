@@ -2,12 +2,10 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
 
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
@@ -16,40 +14,32 @@ permissions:
 
 jobs:
 
-  build-and-test:
+  build:
     name: Build and Test
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Check HTML File
-        run: |
-          test -f index.html
-          echo "HTML file found"
+      - name: Check HTML
+        run: test -f index.html
 
-      - name: Check CSS File
-        run: |
-          test -f style.css
-          echo "CSS file found"
+      - name: Check CSS
+        run: test -f style.css
 
       - name: Build Application
-        run: |
-          echo "Building application..."
-          echo "Build successful!"
+        run: echo "Build successful"
 
       - name: Run Tests
         run: |
           grep -q "<html" index.html
           grep -q "body" style.css
-          echo "All tests passed!"
+          echo "Tests passed"
 
   deploy:
-    name: Deploy to GitHub Pages
-    needs: build-and-test
-
+    name: Deploy Website
+    needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     runs-on: ubuntu-latest
@@ -59,14 +49,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Website
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
